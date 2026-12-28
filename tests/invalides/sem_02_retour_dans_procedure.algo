@@ -1,0 +1,8 @@
+Algorithme SemErreur2
+Procedure Afficher (note : Reel)
+Debut
+    Retourner note;
+FinProcedure
+Debut
+    Afficher (10);
+Fin

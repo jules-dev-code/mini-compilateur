@@ -1,0 +1,6 @@
+Algorithme LexErreur1
+Variables
+    x : Entier;
+Debut
+    x <- @12;
+Fin

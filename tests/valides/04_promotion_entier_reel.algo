@@ -1,0 +1,11 @@
+Algorithme PromotionTypes
+Fonction SommePonderee (a : Entier, b : Reel) : Reel
+Debut
+    Retourner a + b;
+FinFonction
+Variables
+    res : Reel;
+Debut
+    res <- SommePonderee (4, 2.5);
+    Ecrire (res);
+Fin

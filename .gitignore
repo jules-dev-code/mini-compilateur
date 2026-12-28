@@ -1,0 +1,13 @@
+# Fichiers de compilation
+build/
+compilateur
+compilateur.exe
+lex_demo
+lex_demo.exe
+
+# Fichiers temporaires
+*.o
+*.obj
+*.exe
+*.bak
+*~

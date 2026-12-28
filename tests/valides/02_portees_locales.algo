@@ -1,0 +1,16 @@
+Algorithme PorteesLocales
+Fonction Ajuster (depart : Entier, facteur : Reel) : Reel
+Variables
+    x : Reel;
+Debut
+    x <- facteur * 2.5;
+    Retourner x;
+FinFonction
+Variables
+    x : Entier;
+    y : Reel;
+Debut
+    x <- 10;
+    y <- Ajuster (x, 3);
+    Ecrire (y);
+Fin

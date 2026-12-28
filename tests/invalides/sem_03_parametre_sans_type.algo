@@ -1,0 +1,8 @@
+Algorithme SemErreur3
+Fonction MauvaisParam (a, b : Entier) : Entier
+Debut
+    Retourner a + b;
+FinFonction
+Debut
+    Ecrire (MauvaisParam (1, 2));
+Fin

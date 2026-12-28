@@ -1,0 +1,7 @@
+Algorithme SynErreur2
+Fonction Test (a : Entier) : Entier
+Debut
+    Retourner a;
+Debut
+    Ecrire (1);
+Fin

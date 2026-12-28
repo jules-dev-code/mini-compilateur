@@ -1,0 +1,8 @@
+Algorithme SansVariablesGlobales
+Fonction Carre (n : Entier) : Entier
+Debut
+    Retourner n * n;
+FinFonction
+Debut
+    Ecrire (Carre (6));
+Fin

@@ -1,0 +1,9 @@
+Algorithme ProcedureValide
+Procedure Message (val : Entier)
+Debut
+    Ecrire ("Valeur traitee");
+    Retourner;
+FinProcedure
+Debut
+    Message (5);
+Fin

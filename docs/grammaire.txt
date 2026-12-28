@@ -1,0 +1,51 @@
+GRAMMAIRE FORMELLE DU LANGAGE (PROJET 4 : FONCTIONS ET PROCEDURES)
+=================================================================
+
+1. Quadruplet G = (N, T, P, S)
+- S (Axiome) : programme
+- N (Non-terminaux) :
+    programme, sous_programmes_opt, sous_programme, declaration_fonction,
+    declaration_procedure, liste_params_opt, liste_params, param_item,
+    bloc_variables_opt, liste_declarations, declaration_ligne, liste_ident,
+    type_simple, bloc_principal, liste_instructions_opt, instruction,
+    affectation, lecture, ecriture, appel_procedure_stmt, retour,
+    liste_args_opt, liste_args, expr, expr_arith, terme, facteur, appel_fonction.
+- T (Terminaux) :
+    ALGORITHME, VARIABLES, DEBUT, FIN, FONCTION, FIN_FONCTION, PROCEDURE,
+    FIN_PROCEDURE, RETOURNER, TYPE_ENTIER, TYPE_REEL, LIRE, ECRIRE,
+    ET, OU, NON, ENTIER, REEL, CHAINE, IDENTIFIANT, AFFECTATION,
+    INF_EGAL, SUP_EGAL, DIFF, INF, SUP, EGAL, PLUS, MOINS, MULT, DIV,
+    DEUX_POINTS, VIRGULE, POINT_VIRGULE, PAR_OUVRANTE, PAR_FERMANTE.
+
+2. Productions principales (BNF)
+<programme>            ::= ALGORITHME IDENTIFIANT <sous_programmes_opt> <bloc_variables_opt> <bloc_principal>
+<declaration_fonction> ::= FONCTION IDENTIFIANT ( <liste_params_opt> ) : <type_simple>
+                           <bloc_variables_opt> DEBUT <liste_instructions_opt> FIN_FONCTION
+<declaration_procedure>::= PROCEDURE IDENTIFIANT ( <liste_params_opt> )
+                           <bloc_variables_opt> DEBUT <liste_instructions_opt> FIN_PROCEDURE
+<liste_params>         ::= <param_item> | <liste_params> , <param_item>
+<param_item>           ::= IDENTIFIANT : <type_simple> | IDENTIFIANT
+<bloc_principal>       ::= DEBUT <liste_instructions_opt> FIN
+<instruction>          ::= <affectation> ; | <lecture> ; | <ecriture> ; | <appel_procedure_stmt> ; | <retour> ;
+<retour>               ::= RETOURNER <expr> | RETOURNER
+<expr>                 ::= <expr_arith> | <expr> ET <expr> | <expr> OU <expr> | NON <expr>
+                         | <expr_arith> <op_comp> <expr_arith>
+<expr_arith>           ::= <terme> | <expr_arith> + <terme> | <expr_arith> - <terme>
+<terme>                ::= <facteur> | <terme> * <facteur> | <terme> / <facteur>
+<facteur>              ::= ENTIER | REEL | IDENTIFIANT | <appel_fonction> | ( <expr> ) | - <facteur>
+
+3. Priorites et associativites
+- Priorite croissante :
+  1. OU (gauche)
+  2. ET (gauche)
+  3. NON (droite)
+  4. <, >, <=, >=, =, <> (non associatif)
+  5. +, - (gauche)
+  6. *, / (gauche)
+  7. UMINUS (droite)
+
+4. Conflits potentiels et resolution
+- Appel de sous-programme seul vs appel de fonction dans une expression :
+  resolu en distinguant `appel_procedure_stmt` (suivi de `;`) et `appel_fonction` (dans `facteur`), puis en controlant la nature dans la table des symboles.
+- Priorites des operateurs arithmetiques et logiques :
+  resolues declarativement par les directives `%left`, `%right`, `%nonassoc` de GNU Bison.

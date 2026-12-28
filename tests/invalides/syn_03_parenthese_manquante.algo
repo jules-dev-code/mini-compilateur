@@ -1,0 +1,8 @@
+Algorithme SynErreur3
+Fonction Double (a : Entier) : Entier
+Debut
+    Retourner a * 2;
+FinFonction
+Debut
+    Ecrire (Double (4);
+Fin

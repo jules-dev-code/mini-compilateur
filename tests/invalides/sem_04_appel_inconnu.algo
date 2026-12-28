@@ -1,0 +1,4 @@
+Algorithme SemErreur4
+Debut
+    Ecrire (CalculInconnu (5));
+Fin
