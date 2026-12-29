@@ -496,6 +496,10 @@ appel_fonction
 %%
 
 int main(void) {
+    if (getenv("COMPILER_SHOW_TOKENS") != NULL) {
+    lex_demo_mode = 1;
+}
+
     symtab_init();
     yyparse();
 

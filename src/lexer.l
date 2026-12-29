@@ -13,7 +13,7 @@ extern int lex_demo_mode;
 
 static void emit_token(const char *name, const char *lexeme) {
     if (lex_demo_mode) {
-        printf("Ligne %d: %s(%s)\n", yylineno, name, lexeme);
+        printf("TOKEN|%d|%s|%s\n", yylineno, name, lexeme);
     }
 }
 

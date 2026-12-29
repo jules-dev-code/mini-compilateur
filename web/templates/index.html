@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini-Compilateur Groupe 8 INF325</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-icon">C</span>
+            <div>
+                <h1>Mini-Compilateur</h1>
+                <p>INF325 · Langages Formels et Compilation</p>
+            </div>
+        </div>
+        <span class="status">● Moteur de compilation</span>
+    </header>
+
+    <main class="container">
+
+        <section class="welcome">
+            <div>
+                <p class="eyebrow">ENVIRONNEMENT DE TRAVAIL</p>
+                <h2>Analysez votre algorithme</h2>
+                <p>Écrivez, testez et vérifiez vos programmes algorithmiques.</p>
+            </div>
+        </section>
+
+        <section class="workspace">
+
+            <div class="editor-panel panel">
+                <div class="panel-heading">
+                    <div>
+                        <span class="dot"></span>
+                        <strong>Éditeur de code</strong>
+                    </div>
+                    <span class="file-name">programme.algo</span>
+                </div>
+
+                <textarea id="code-editor" spellcheck="false"
+                    placeholder="Écrivez votre algorithme ici...">Algorithme GestionNotes
+Variables
+note : Reel;
+Début
+note <- 15.5;
+Fin</textarea>
+
+                <div class="editor-footer">
+                    <span>Langage algorithmique · INF325</span>
+                    <button id="analyze-button">▶ Analyser</button>
+<button id="pdf-button" type="button">📄 Télécharger le rapport PDF</button>
+
+<section class="tests-section">
+    <h2>Jeux de tests</h2>
+    <p>Sélectionnez un programme de test pour le charger dans l'éditeur.</p>
+
+    <div class="test-controls">
+        <select id="test-select">
+            <option value="">Chargement des tests...</option>
+        </select>
+
+        <button id="load-test-button" type="button">
+            Charger le test
+        </button>
+    </div>
+
+    <p id="test-message"></p>
+</section>
+
+                </div>
+            </div>
+
+            <div class="results-panel panel">
+                <div class="panel-heading">
+                    <strong>Résultats de l'analyse</strong>
+                    <span id="global-status">En attente</span>
+                </div>
+
+                <div class="analysis-list">
+    <div class="analysis-item" id="lexical-item">
+        <span>Analyse lexicale</span>
+        <strong id="lexical-status">—</strong>
+    </div>
+    <div class="analysis-item" id="syntax-item">
+        <span>Analyse syntaxique</span>
+        <strong id="syntax-status">—</strong>
+    </div>
+    <div class="analysis-item" id="semantic-item">
+        <span>Analyse sémantique</span>
+        <strong id="semantic-status">—</strong>
+    </div>
+</div>
+
+                <div class="diagnostics">
+                    <h3>Messages et diagnostics</h3>
+                    <pre id="diagnostics-output">Les résultats apparaîtront ici après l'analyse.</pre>
+                </div>
+
+              <div class="symbols">
+    <h3>Table des symboles</h3>
+
+    <div class="symbols-table-container">
+        <table class="symbols-table">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Nature</th>
+                    <th>Type</th>
+                    <th>Portée</th>
+                    <th>Ligne</th>
+                    <th>Paramètres</th>
+                </tr>
+            </thead>
+
+            <tbody id="symbols-output">
+                <tr>
+                    <td colspan="6">En attente...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+            </div>
+
+        </section>
+
+       
+<section class="panel tokens-panel">
+    <div class="panel-heading">
+        <strong>Analyse lexicale et terminaux</strong>
+        <span>Informations du compilateur</span>
+    </div>
+
+    <div class="tokens-table-container">
+        <table class="tokens-table">
+            <thead>
+                <tr>
+                    <th>Ligne</th>
+                    <th>Token</th>
+                    <th>Lexème</th>
+                </tr>
+            </thead>
+            <tbody id="tokens-output">
+                <tr>
+                    <td colspan="3">Les informations lexicales apparaîtront ici.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+
+<section class="panel grammar-panel">
+    <div class="panel-heading">
+        <strong>Grammaire du compilateur</strong>
+        <span>Terminaux et non-terminaux</span>
+    </div>
+
+    <div class="grammar-columns">
+        <div>
+            <h3>Terminaux</h3>
+            <div id="terminals-output">
+                Les terminaux apparaîtront ici.
+            </div>
+        </div>
+
+        <div>
+            <h3>Non-terminaux</h3>
+            <div id="nonterminals-output">
+                Les non-terminaux apparaîtront ici.
+            </div>
+        </div>
+    </div>
+    <div class="grammar-rules">
+    <h3>Règles de production</h3>
+    <pre id="grammar-rules-output">
+Les règles de production apparaîtront ici.
+    </pre>
+</div>
+</section>
+
+<div class="grammar-rules">
+    <h3>Règles de production</h3>
+    <pre id="grammar-rules-output">
+        Les règles de production apparaîtront ici.
+    </pre>
+</div>
+
+
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
