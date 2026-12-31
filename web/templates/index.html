@@ -4,195 +4,492 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mini-Compilateur Groupe 8 INF325</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <meta name="description"
+          content="Mini-compilateur pédagogique - Analyse lexicale, syntaxique et sémantique.">
+
+    <title>Mini-Compilateur | INF325</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+          <link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 </head>
+
 <body>
 
+    <!-- EN-TÊTE -->
     <header class="topbar">
-        <div class="brand">
+        <a href="/" class="brand">
             <span class="brand-icon">C</span>
-            <div>
+
+            <div class="brand-text">
                 <h1>Mini-Compilateur</h1>
-                <p>INF325 · Langages Formels et Compilation</p>
+                <p>INF325 · Langages formels et compilation</p>
             </div>
+        </a>
+
+        <nav class="top-navigation">
+            <a href="#workspace">Environnement</a>
+            <a href="#tokens-section">Analyse lexicale</a>
+            <a href="#grammar-section">Grammaire</a>
+        </nav>
+
+        <div class="system-status">
+            <span class="status-indicator"></span>
+            <span>Moteur de compilation</span>
         </div>
-        <span class="status">● Moteur de compilation</span>
     </header>
+
 
     <main class="container">
 
+        <!-- INTRODUCTION -->
         <section class="welcome">
-            <div>
-                <p class="eyebrow">ENVIRONNEMENT DE TRAVAIL</p>
-                <h2>Analysez votre algorithme</h2>
-                <p>Écrivez, testez et vérifiez vos programmes algorithmiques.</p>
+            <div class="welcome-content">
+                <p class="eyebrow">ENVIRONNEMENT DE DÉVELOPPEMENT</p>
+
+                <h2>Analysez vos algorithmes.</h2>
+
+                <p class="welcome-description">
+                    Écrivez, testez et vérifiez vos programmes
+                    grâce aux analyses lexicales, syntaxiques
+                    et sémantiques.
+                </p>
+            </div>
+
+            <div class="welcome-reference">
+                <span>PROJET ACADÉMIQUE</span>
+                <strong>GROUPE 8</strong>
+                <span>INF325</span>
             </div>
         </section>
 
-        <section class="workspace">
 
-            <div class="editor-panel panel">
-                <div class="panel-heading">
-                    <div>
-                        <span class="dot"></span>
-                        <strong>Éditeur de code</strong>
+        <!-- ESPACE DE TRAVAIL -->
+        <section class="workspace" id="workspace">
+
+            <!-- ÉDITEUR -->
+            <div class="editor-column">
+
+                <section class="panel editor-panel">
+
+                    <div class="panel-heading">
+                        <div class="heading-title">
+                            <span class="heading-icon">01</span>
+
+                            <div>
+                                <h3>Éditeur de code</h3>
+                                <p>Rédigez votre programme algorithmique</p>
+                            </div>
+                        </div>
+
+                        <span class="file-name">
+                            <span class="file-indicator"></span>
+                            programme.algo
+                        </span>
                     </div>
-                    <span class="file-name">programme.algo</span>
-                </div>
 
-                <textarea id="code-editor" spellcheck="false"
-                    placeholder="Écrivez votre algorithme ici...">Algorithme GestionNotes
+                    <div class="editor-body">
+                        <textarea
+                            id="code-editor"
+                            spellcheck="false"
+                            aria-label="Éditeur de code algorithmique"
+                            placeholder="Écrivez votre algorithme ici..."
+                        >Algorithme GestionNotes
 Variables
-note : Reel;
+    note : Reel;
 Début
-note <- 15.5;
+    note <- 15.5;
 Fin</textarea>
+                    </div>
 
-                <div class="editor-footer">
-                    <span>Langage algorithmique · INF325</span>
-                    <button id="analyze-button">▶ Analyser</button>
-<button id="pdf-button" type="button">📄 Télécharger le rapport PDF</button>
+                    <div class="editor-footer">
+                        <span class="editor-language">
+                            Langage algorithmique · UTF-8
+                        </span>
 
-<section class="tests-section">
-    <h2>Jeux de tests</h2>
-    <p>Sélectionnez un programme de test pour le charger dans l'éditeur.</p>
+                        <div class="editor-actions">
+                            <button
+                                id="pdf-button"
+                                class="button-secondary"
+                                type="button"
+                            >
+                                Télécharger le PDF
+                            </button>
 
-    <div class="test-controls">
-        <select id="test-select">
-            <option value="">Chargement des tests...</option>
-        </select>
+                            <button
+                                id="analyze-button"
+                                class="button-primary"
+                                type="button"
+                            >
+                                Analyser le programme
+                            </button>
+                        </div>
+                    </div>
 
-        <button id="load-test-button" type="button">
-            Charger le test
-        </button>
-    </div>
+                </section>
 
-    <p id="test-message"></p>
-</section>
 
-                </div>
+                <!-- JEUX DE TESTS -->
+                <section class="panel tests-section">
+
+                    <div class="panel-heading">
+                        <div class="heading-title">
+                            <span class="heading-icon">02</span>
+
+                            <div>
+                                <h3>Bibliothèque de tests</h3>
+                                <p>Chargez un programme pour effectuer un test</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tests-content">
+
+                        <div class="test-description">
+                            <span class="test-label">PROGRAMMES DISPONIBLES</span>
+
+                            <p>
+                                Sélectionnez un exemple valide ou invalide
+                                pour tester le comportement du compilateur.
+                            </p>
+                        </div>
+
+                        <div class="test-controls">
+
+                            <select id="test-select">
+                                <option value="">
+                                    Chargement des tests...
+                                </option>
+                            </select>
+
+                            <button
+                                id="load-test-button"
+                                class="button-secondary"
+                                type="button"
+                            >
+                                Charger le test
+                            </button>
+
+                        </div>
+
+                        <p id="test-message" aria-live="polite"></p>
+
+                    </div>
+
+                </section>
+
             </div>
 
-            <div class="results-panel panel">
+
+            <!-- RÉSULTATS -->
+            <section class="panel results-panel">
+
                 <div class="panel-heading">
-                    <strong>Résultats de l'analyse</strong>
-                    <span id="global-status">En attente</span>
+                    <div class="heading-title">
+                        <span class="heading-icon">03</span>
+
+                        <div>
+                            <h3>Résultats de l'analyse</h3>
+                            <p>État des vérifications du compilateur</p>
+                        </div>
+                    </div>
+
+                    <span id="global-status" class="global-status">
+                        En attente
+                    </span>
                 </div>
 
-                <div class="analysis-list">
-    <div class="analysis-item" id="lexical-item">
-        <span>Analyse lexicale</span>
-        <strong id="lexical-status">—</strong>
-    </div>
-    <div class="analysis-item" id="syntax-item">
-        <span>Analyse syntaxique</span>
-        <strong id="syntax-status">—</strong>
-    </div>
-    <div class="analysis-item" id="semantic-item">
-        <span>Analyse sémantique</span>
-        <strong id="semantic-status">—</strong>
-    </div>
-</div>
 
-                <div class="diagnostics">
-                    <h3>Messages et diagnostics</h3>
-                    <pre id="diagnostics-output">Les résultats apparaîtront ici après l'analyse.</pre>
+                <!-- STATUTS DES ANALYSES -->
+                <div class="results-content">
+
+                    <div class="analysis-list">
+
+                        <div class="analysis-item" id="lexical-item">
+                            <div class="analysis-label">
+                                <span class="analysis-number">01</span>
+                                <span>Analyse lexicale</span>
+                            </div>
+
+                            <strong id="lexical-status">—</strong>
+                        </div>
+
+
+                        <div class="analysis-item" id="syntax-item">
+                            <div class="analysis-label">
+                                <span class="analysis-number">02</span>
+                                <span>Analyse syntaxique</span>
+                            </div>
+
+                            <strong id="syntax-status">—</strong>
+                        </div>
+
+
+                        <div class="analysis-item" id="semantic-item">
+                            <div class="analysis-label">
+                                <span class="analysis-number">03</span>
+                                <span>Analyse sémantique</span>
+                            </div>
+
+                            <strong id="semantic-status">—</strong>
+                        </div>
+
+                    </div>
+
+
+                    <!-- DIAGNOSTICS -->
+                    <div class="diagnostics">
+
+                        <div class="section-heading">
+                            <h3>Messages et diagnostics</h3>
+                            <span>COMPILATEUR</span>
+                        </div>
+
+                        <pre id="diagnostics-output">Les résultats apparaîtront ici après l'analyse.</pre>
+
+                    </div>
+
+
+                    <!-- TABLE DES SYMBOLES -->
+                    <div class="symbols">
+
+                        <div class="section-heading">
+                            <h3>Table des symboles</h3>
+                            <span>IDENTIFICATEURS</span>
+                        </div>
+
+                        <div class="symbols-table-container">
+
+                            <table class="symbols-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Nom</th>
+                                        <th>Nature</th>
+                                        <th>Type</th>
+                                        <th>Portée</th>
+                                        <th>Ligne</th>
+                                        <th>Paramètres</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="symbols-output">
+                                    <tr>
+                                        <td colspan="6">
+                                            En attente de l'analyse...
+                                        </td>
+                                    </tr>
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
                 </div>
 
-              <div class="symbols">
-    <h3>Table des symboles</h3>
+            </section>
 
-    <div class="symbols-table-container">
-        <table class="symbols-table">
-            <thead>
-                <tr>
-                    <th>Nom</th>
-                    <th>Nature</th>
-                    <th>Type</th>
-                    <th>Portée</th>
-                    <th>Ligne</th>
-                    <th>Paramètres</th>
-                </tr>
-            </thead>
+        </section>
 
-            <tbody id="symbols-output">
-                <tr>
-                    <td colspan="6">En attente...</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-</div>
+
+        <!-- ANALYSE LEXICALE -->
+        <section
+            class="panel tokens-panel"
+            id="tokens-section"
+        >
+
+            <div class="panel-heading">
+
+                <div class="heading-title">
+                    <span class="heading-icon">04</span>
+
+                    <div>
+                        <h3>Analyse lexicale et tokens</h3>
+                        <p>Unités lexicales reconnues dans le programme</p>
+                    </div>
+                </div>
+
+                <span class="section-reference">INFORMATIONS LEXICALES</span>
+
+            </div>
+
+            <div class="table-container">
+
+                <table class="tokens-table">
+
+                    <thead>
+                        <tr>
+                            <th>Ligne</th>
+                            <th>Token</th>
+                            <th>Lexème</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tokens-output">
+                        <tr>
+                            <td colspan="3">
+                                Les informations lexicales apparaîtront ici.
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
             </div>
 
         </section>
 
-       
-<section class="panel tokens-panel">
-    <div class="panel-heading">
-        <strong>Analyse lexicale et terminaux</strong>
-        <span>Informations du compilateur</span>
-    </div>
 
-    <div class="tokens-table-container">
-        <table class="tokens-table">
-            <thead>
-                <tr>
-                    <th>Ligne</th>
-                    <th>Token</th>
-                    <th>Lexème</th>
-                </tr>
-            </thead>
-            <tbody id="tokens-output">
-                <tr>
-                    <td colspan="3">Les informations lexicales apparaîtront ici.</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-</section>
+        <!-- GRAMMAIRE -->
+        <section
+            class="panel grammar-panel"
+            id="grammar-section"
+        >
 
+            <div class="panel-heading">
 
-<section class="panel grammar-panel">
-    <div class="panel-heading">
-        <strong>Grammaire du compilateur</strong>
-        <span>Terminaux et non-terminaux</span>
-    </div>
+                <div class="heading-title">
+                    <span class="heading-icon">05</span>
 
-    <div class="grammar-columns">
-        <div>
-            <h3>Terminaux</h3>
-            <div id="terminals-output">
-                Les terminaux apparaîtront ici.
+                    <div>
+                        <h3>Grammaire du compilateur</h3>
+                        <p>Structure formelle du langage algorithmique</p>
+                    </div>
+                </div>
+
+                <span class="section-reference">SPÉCIFICATION GRAMMATICALE</span>
+
             </div>
-        </div>
 
-        <div>
-            <h3>Non-terminaux</h3>
-            <div id="nonterminals-output">
-                Les non-terminaux apparaîtront ici.
+
+            <div class="grammar-content">
+
+                <div class="grammar-columns">
+
+                    <div class="grammar-block">
+
+                        <div class="section-heading">
+                            <h3>Terminaux</h3>
+                            <span>T</span>
+                        </div>
+
+                        <div id="terminals-output">
+                            Les terminaux apparaîtront ici.
+                        </div>
+
+                    </div>
+
+
+                    <div class="grammar-block">
+
+                        <div class="section-heading">
+                            <h3>Non-terminaux</h3>
+                            <span>N</span>
+                        </div>
+
+                        <div id="nonterminals-output">
+                            Les non-terminaux apparaîtront ici.
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- RÈGLES DE PRODUCTION -->
+                <div class="grammar-rules">
+
+                    <div class="section-heading">
+                        <h3>Règles de production</h3>
+                        <span>GRAMMAIRE BNF</span>
+                    </div>
+
+                    <pre id="grammar-rules-output">Les règles de production apparaîtront ici.</pre>
+
+                </div>
+
             </div>
-        </div>
-    </div>
-    <div class="grammar-rules">
-    <h3>Règles de production</h3>
-    <pre id="grammar-rules-output">
-Les règles de production apparaîtront ici.
-    </pre>
-</div>
-</section>
 
-<div class="grammar-rules">
-    <h3>Règles de production</h3>
-    <pre id="grammar-rules-output">
-        Les règles de production apparaîtront ici.
-    </pre>
-</div>
+        </section>
 
+
+        <!-- PIED DE PAGE -->
+        <footer class="page-footer">
+
+            <div>
+                <strong>Mini-Compilateur</strong>
+                <span> · Projet INF325</span>
+            </div>
+
+            <p>
+                Analyse lexicale · Syntaxique · Sémantique
+            </p>
+
+        </footer>
 
     </main>
 
-    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+<!-- Moteur de l'éditeur CodeMirror -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+
+<!-- Coloration personnalisée du langage algorithmique -->
+<script>
+CodeMirror.defineMode("algo", function () {
+
+    const keywords = /^(algorithme|variables|début|debut|fin|si|alors|sinon|finsi|tantque|faire|fintantque|pour|de|à|a|pas|finpour|fonction|procédure|procedure|retourner|lire|écrire|ecrire|et|ou|non|vrai|faux)\b/i;
+
+    const types = /^(entier|réel|reel|chaine|chaîne|booléen|booleen|caractère|caractere)\b/i;
+
+    return {
+        token: function (stream) {
+
+            if (stream.eatSpace()) {
+                return null;
+            }
+
+            if (stream.match(/"(?:[^"\\]|\\.)*"/)) {
+                return "string";
+            }
+
+            if (stream.match(/\d+(?:\.\d+)?/)) {
+                return "number";
+            }
+
+            if (stream.match(keywords)) {
+                return "keyword";
+            }
+
+            if (stream.match(types)) {
+                return "type";
+            }
+
+            if (stream.match(/<-|<=|>=|<>|!=|==|[=<>+\-*\/]/)) {
+                return "operator";
+            }
+
+            if (stream.match(/[;:,()]/)) {
+                return "operator";
+            }
+
+            if (stream.match(/[A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ0-9_]*/)) {
+                return "variable";
+            }
+
+            stream.next();
+            return null;
+        }
+    };
+});
+</script>
+
+<!-- Script de l'application -->
+<script src="{{ url_for('static', filename='script.js') }}">
+    
+</script>
 </body>
 </html>

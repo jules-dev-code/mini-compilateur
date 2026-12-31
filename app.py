@@ -4,8 +4,23 @@ import os
 import re
 import subprocess
 from reportlab.lib.pagesizes import A4
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Preformatted
-from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Preformatted,
+    Table,
+    TableStyle,
+    PageBreak,
+    KeepTogether
+)
+
+from reportlab.lib.styles import (
+    getSampleStyleSheet,
+    ParagraphStyle
+)
+
+from reportlab.lib.enums import TA_CENTER, TA_LEFT
 from reportlab.lib import colors
 from reportlab.lib.units import cm
 from io import BytesIO
@@ -199,52 +214,245 @@ def analyser():
         "tokens": tokens
     })
 
+
 @app.route("/rapport-pdf", methods=["POST"])
 def rapport_pdf():
-    data = request.get_json()
+    from datetime import datetime
 
-    code = data.get("code", "")
-    lexical = data.get("lexical", "")
-    syntax = data.get("syntax", "")
-    semantic = data.get("semantic", "")
-    diagnostics = data.get("diagnostics", "")
-    symbols = data.get("symbols", "")
+    data = request.get_json(silent=True) or {}
+
+    code = str(data.get("code", ""))
+    lexical = bool(data.get("lexical", False))
+    syntax = bool(data.get("syntax", False))
+    semantic = bool(data.get("semantic", False))
+    diagnostics = str(data.get("diagnostics", ""))
+    symbols = str(data.get("symbols", ""))
+
+    # Nettoyage des caractères de séparation
+    symbols = symbols.replace("\t", " | ")
+    symbols = symbols.replace("■", " | ")
+    symbols = re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", " | ", symbols)
 
     buffer = BytesIO()
 
     document = SimpleDocTemplate(
         buffer,
         pagesize=A4,
-        rightMargin=2 * cm,
-        leftMargin=2 * cm,
-        topMargin=2 * cm,
-        bottomMargin=2 * cm
+        rightMargin=1.8 * cm,
+        leftMargin=1.8 * cm,
+        topMargin=2.2 * cm,
+        bottomMargin=2 * cm,
+        title="Rapport d'analyse du mini-compilateur",
+        author="Mini-Compilateur INF325"
     )
 
     styles = getSampleStyleSheet()
+
+    styles.add(ParagraphStyle(
+        name="ReportTitle",
+        parent=styles["Title"],
+        fontName="Helvetica-Bold",
+        fontSize=19,
+        leading=24,
+        textColor=colors.HexColor("#17365D"),
+        alignment=TA_CENTER,
+        spaceAfter=8
+    ))
+
+    styles.add(ParagraphStyle(
+        name="Subtitle",
+        parent=styles["Normal"],
+        fontSize=9,
+        textColor=colors.HexColor("#64748B"),
+        alignment=TA_CENTER,
+        spaceAfter=18
+    ))
+
+    styles.add(ParagraphStyle(
+        name="SectionTitle",
+        parent=styles["Heading2"],
+        fontName="Helvetica-Bold",
+        fontSize=12,
+        leading=16,
+        textColor=colors.HexColor("#17365D"),
+        spaceBefore=12,
+        spaceAfter=8
+    ))
+
+    styles.add(ParagraphStyle(
+        name="CodeBlock",
+        fontName="Courier",
+        fontSize=7,
+        leading=9,
+        textColor=colors.HexColor("#263238"),
+        backColor=colors.HexColor("#F1F5F9"),
+        borderColor=colors.HexColor("#CBD5E1"),
+        borderWidth=0.5,
+        borderPadding=8,
+        spaceAfter=8
+    ))
+
+    styles.add(ParagraphStyle(
+        name="SmallText",
+        parent=styles["Normal"],
+        fontSize=8,
+        leading=11,
+        textColor=colors.HexColor("#334155")
+    ))
+
     elements = []
 
-    elements.append(Paragraph("Rapport d'analyse du mini-compilateur", styles["Title"]))
-    elements.append(Spacer(1, 20))
+    # En-tête du rapport
+    elements.append(Paragraph(
+        "RAPPORT D'ANALYSE",
+        styles["ReportTitle"]
+    ))
 
-    elements.append(Paragraph("Code source", styles["Heading2"]))
-    elements.append(Preformatted(code, styles["Code"]))
-    elements.append(Spacer(1, 15))
+    elements.append(Paragraph(
+        "MINI-COMPILATEUR — INF325<br/>"
+        f"Généré le {datetime.now().strftime('%d/%m/%Y à %H:%M')}",
+        styles["Subtitle"]
+    ))
 
-    elements.append(Paragraph("Résultats des analyses", styles["Heading2"]))
-    elements.append(Paragraph(f"Analyse lexicale : {lexical}", styles["Normal"]))
-    elements.append(Paragraph(f"Analyse syntaxique : {syntax}", styles["Normal"]))
-    elements.append(Paragraph(f"Analyse sémantique : {semantic}", styles["Normal"]))
-    elements.append(Spacer(1, 15))
+    # Résultats des analyses
+    elements.append(Paragraph(
+        "1. Résultats des analyses",
+        styles["SectionTitle"]
+    ))
 
-    elements.append(Paragraph("Messages et diagnostics", styles["Heading2"]))
-    elements.append(Preformatted(diagnostics or "Aucun message.", styles["Code"]))
-    elements.append(Spacer(1, 15))
+    def statut_analyse(nom, resultat):
+        texte = "RÉUSSIE" if resultat else "ÉCHEC"
+        fond = colors.HexColor("#DCFCE7") if resultat else colors.HexColor("#FEE2E2")
+        couleur = colors.HexColor("#166534") if resultat else colors.HexColor("#991B1B")
 
-    elements.append(Paragraph("Table des symboles", styles["Heading2"]))
-    elements.append(Preformatted(symbols or "Aucune donnée.", styles["Code"]))
+        return [
+            Paragraph(f"<b>{nom}</b>", styles["SmallText"]),
+            Paragraph(
+                f'<font color="{couleur.hexval()}"><b>{texte}</b></font>',
+                styles["SmallText"]
+            ),
+            fond
+        ]
 
-    document.build(elements)
+    statuts = [
+        statut_analyse("Analyse lexicale", lexical),
+        statut_analyse("Analyse syntaxique", syntax),
+        statut_analyse("Analyse sémantique", semantic)
+    ]
+
+    tableau_statuts = Table(
+        [
+            [
+                Paragraph("<b>Analyse lexicale</b>", styles["SmallText"]),
+                Paragraph("<b>Analyse syntaxique</b>", styles["SmallText"]),
+                Paragraph("<b>Analyse sémantique</b>", styles["SmallText"])
+            ],
+            [
+                Paragraph(
+                    '<font color="#166534"><b>RÉUSSIE</b></font>'
+                    if lexical else
+                    '<font color="#991B1B"><b>ÉCHEC</b></font>',
+                    styles["SmallText"]
+                ),
+                Paragraph(
+                    '<font color="#166534"><b>RÉUSSIE</b></font>'
+                    if syntax else
+                    '<font color="#991B1B"><b>ÉCHEC</b></font>',
+                    styles["SmallText"]
+                ),
+                Paragraph(
+                    '<font color="#166534"><b>RÉUSSIE</b></font>'
+                    if semantic else
+                    '<font color="#991B1B"><b>ÉCHEC</b></font>',
+                    styles["SmallText"]
+                )
+            ]
+        ],
+        colWidths=[5.5 * cm, 5.5 * cm, 5.5 * cm]
+    )
+
+    tableau_statuts.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E2E8F0")),
+        ("BACKGROUND", (0, 1), (0, 1),
+         colors.HexColor("#DCFCE7") if lexical else colors.HexColor("#FEE2E2")),
+        ("BACKGROUND", (1, 1), (1, 1),
+         colors.HexColor("#DCFCE7") if syntax else colors.HexColor("#FEE2E2")),
+        ("BACKGROUND", (2, 1), (2, 1),
+         colors.HexColor("#DCFCE7") if semantic else colors.HexColor("#FEE2E2")),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#CBD5E1")),
+        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("TOPPADDING", (0, 0), (-1, -1), 9),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 9)
+    ]))
+
+    elements.append(tableau_statuts)
+
+    # Code source
+    elements.append(Paragraph(
+        "2. Code source",
+        styles["SectionTitle"]
+    ))
+
+    elements.append(Preformatted(
+        code or "Aucun code source fourni.",
+        styles["CodeBlock"]
+    ))
+
+    # Diagnostics
+    elements.append(Paragraph(
+        "3. Messages et diagnostics",
+        styles["SectionTitle"]
+    ))
+
+    elements.append(Preformatted(
+        diagnostics or "Aucun message de diagnostic.",
+        styles["CodeBlock"]
+    ))
+
+    # Table des symboles
+    elements.append(Paragraph(
+        "4. Table des symboles",
+        styles["SectionTitle"]
+    ))
+
+    elements.append(Preformatted(
+        symbols or "Aucune table des symboles disponible.",
+        styles["CodeBlock"]
+    ))
+
+    # Pied de page
+    def pied_de_page(canvas, doc):
+        canvas.saveState()
+
+        largeur, hauteur = A4
+
+        canvas.setStrokeColor(colors.HexColor("#CBD5E1"))
+        canvas.setLineWidth(0.5)
+        canvas.line(1.8 * cm, 1.5 * cm, largeur - 1.8 * cm, 1.5 * cm)
+
+        canvas.setFont("Helvetica", 8)
+        canvas.setFillColor(colors.HexColor("#64748B"))
+
+        canvas.drawString(
+            1.8 * cm,
+            1.05 * cm,
+            "Mini-Compilateur INF325"
+        )
+
+        canvas.drawRightString(
+            largeur - 1.8 * cm,
+            1.05 * cm,
+            f"Page {doc.page}"
+        )
+
+        canvas.restoreState()
+
+    document.build(
+        elements,
+        onFirstPage=pied_de_page,
+        onLaterPages=pied_de_page
+    )
 
     buffer.seek(0)
 
